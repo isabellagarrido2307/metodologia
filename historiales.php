@@ -183,7 +183,7 @@ $pacientes_selector = $mysqli->query("SELECT id, primer_nombre, segundo_nombre, 
                                         <th scope="col" class="pb-3 fw-bold">ACCIONES</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody id="tbodyConsultas">
                                     <?php if (!empty($consultas)): ?>
                                         <?php foreach ($consultas as $consulta): ?>
                                             <?php
@@ -268,6 +268,7 @@ $pacientes_selector = $mysqli->query("SELECT id, primer_nombre, segundo_nombre, 
                                 </tbody>
                             </table>
                         </div>
+                        <div id="paginacionConsultas"></div>
                     </div>
                 <?php endif; ?>
 
@@ -347,6 +348,7 @@ $pacientes_selector = $mysqli->query("SELECT id, primer_nombre, segundo_nombre, 
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <?php include __DIR__ . '/templates/paginacion_tabla.php'; ?>
     <script>
     (function () {
         function normalizar(texto) {
@@ -362,6 +364,13 @@ $pacientes_selector = $mysqli->query("SELECT id, primer_nombre, segundo_nombre, 
         const subtitulo = document.getElementById('subtituloConsultas');
         const filaSinResultados = document.getElementById('filaSinResultadosConsultas');
         const filas = Array.from(document.querySelectorAll('.fila-consulta'));
+        const paginadorConsultas = crearPaginadorTabla({
+            tbodySelector: '#tbodyConsultas',
+            rowSelector: '.fila-consulta',
+            emptyRowSelector: '#filaSinResultadosConsultas',
+            containerId: 'paginacionConsultas',
+            perPage: 5
+        });
 
         function filtrarConsultasEnVivo() {
             const q = normalizar(inputBusqueda ? inputBusqueda.value : '');
@@ -373,13 +382,11 @@ $pacientes_selector = $mysqli->query("SELECT id, primer_nombre, segundo_nombre, 
                 const diag = normalizar(fila.dataset.diagnostico);
                 const ped = normalizar(fila.dataset.pediatra);
                 const mostrar = q === '' || pac.includes(q) || mot.includes(q) || diag.includes(q) || ped.includes(q);
-                fila.style.display = mostrar ? 'table-row' : 'none';
+                fila.dataset.filtroOculto = mostrar ? '0' : '1';
                 if (mostrar) visibles++;
             });
 
-            if (filaSinResultados) {
-                filaSinResultados.classList.toggle('d-none', visibles > 0);
-            }
+            paginadorConsultas.actualizar(true);
 
             if (subtitulo) {
                 subtitulo.textContent = q !== ''

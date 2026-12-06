@@ -266,6 +266,7 @@ if ($resultado_pacientes && $resultado_pacientes->num_rows > 0) {
                             </tbody>
                         </table>
                     </div>
+                    <div id="paginacionPacientes"></div>
 
                 </div>
 
@@ -276,6 +277,7 @@ if ($resultado_pacientes && $resultado_pacientes->num_rows > 0) {
 
     <!-- Modal de Gestión de Antecedentes -->
     <?php include __DIR__ . '/templates/modal_antecedentes.php'; ?>
+    <?php include __DIR__ . '/templates/paginacion_tabla.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -299,6 +301,13 @@ if ($resultado_pacientes && $resultado_pacientes->num_rows > 0) {
         const subtitulo = document.getElementById('subtituloListadoPacientes');
         const filaSinResultados = document.getElementById('filaSinResultadosPacientes');
         const filas = Array.from(document.querySelectorAll('.fila-paciente'));
+        const paginadorPacientes = crearPaginadorTabla({
+            tbodySelector: '#tbodyPacientes',
+            rowSelector: '.fila-paciente',
+            emptyRowSelector: '#filaSinResultadosPacientes',
+            containerId: 'paginacionPacientes',
+            perPage: 5
+        });
 
         function aplicarFiltrosYOrden() {
             const qFiltro = normalizar(inputFiltro ? inputFiltro.value : '');
@@ -327,19 +336,15 @@ if ($resultado_pacientes && $resultado_pacientes->num_rows > 0) {
                 }
             }
 
-            let visibles = 0;
             ordenadas.forEach(function (fila) {
                 const nombre = normalizar(fila.dataset.nombre);
                 const okFiltro = qFiltro === '' || nombre.includes(qFiltro);
                 const okSup = qSup === '' || nombre.includes(qSup);
                 const mostrar = okFiltro && okSup;
-                fila.classList.toggle('d-none', !mostrar);
-                if (mostrar) visibles++;
+                fila.dataset.filtroOculto = mostrar ? '0' : '1';
             });
 
-            if (filaSinResultados) {
-                filaSinResultados.classList.toggle('d-none', visibles > 0);
-            }
+            paginadorPacientes.actualizar(true);
 
             const hayCambios = qFiltro !== '' || qSup !== '' || ordenNombre !== '' || ordenFecha !== 'DESC';
             if (btnLimpiar) {

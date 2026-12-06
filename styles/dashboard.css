@@ -707,9 +707,6 @@ body.sidebar-movil-abierto .sidebar-backdrop {
     background-color: transparent;
     border: 1px solid #dc2626;
     color: #dc2626;
-    font-size: 0.8rem;
-    border-radius: 50rem;
-    padding: 0.35rem 0.95rem;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
@@ -718,6 +715,34 @@ body.sidebar-movil-abierto .sidebar-backdrop {
     line-height: 1.25;
     flex-shrink: 0;
     transition: all 0.2s ease;
+}
+
+.menu-notificaciones .boton-revision {
+    min-width: 86px;
+    padding: 0.38rem 0.9rem;
+    font-size: 0.8rem;
+    justify-content: center;
+}
+
+.btn-limpiar-notificaciones {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid #eaf4fe;
+    background-color: #f9fcfe;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.btn-limpiar-notificaciones:hover {
+    background-color: #fee2e2;
+    border-color: #fecaca;
+    color: #dc2626;
 }
 
 .boton-revision-critica:hover {

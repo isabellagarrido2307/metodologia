@@ -426,7 +426,7 @@ $esquema_vacunacion = obtener_esquema_vacunacion($mysqli);
                                     <th scope="col" class="pb-3 fw-bold">ACCIONES</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="tbodyVacunas">
                                 <?php if (!empty($vacunas)): ?>
                                     <?php foreach ($vacunas as $vacuna): ?>
                                         <?php
@@ -509,6 +509,7 @@ $esquema_vacunacion = obtener_esquema_vacunacion($mysqli);
                             </tbody>
                         </table>
                     </div>
+                    <div id="paginacionVacunas"></div>
                 </div>
 
                 <!-- ESQUEMA DE REFERENCIA -->
@@ -653,6 +654,7 @@ $esquema_vacunacion = obtener_esquema_vacunacion($mysqli);
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <?php include __DIR__ . '/templates/paginacion_tabla.php'; ?>
     <script>
     (function () {
         function normalizar(texto) {
@@ -679,6 +681,13 @@ $esquema_vacunacion = obtener_esquema_vacunacion($mysqli);
         const subtitulo = document.getElementById('subtituloDosisRegistradas');
         const filaSinResultados = document.getElementById('filaSinResultadosVacunas');
         const filas = Array.from(document.querySelectorAll('.fila-vacuna'));
+        const paginadorVacunas = crearPaginadorTabla({
+            tbodySelector: '#tbodyVacunas',
+            rowSelector: '.fila-vacuna',
+            emptyRowSelector: '#filaSinResultadosVacunas',
+            containerId: 'paginacionVacunas',
+            perPage: 5
+        });
 
         const estilosEstado = {
             '': {
@@ -756,13 +765,11 @@ $esquema_vacunacion = obtener_esquema_vacunacion($mysqli);
                 const okGeneral = qGeneral === '' || pac.includes(qGeneral) || vac.includes(qGeneral) || dos.includes(qGeneral) || estTexto.includes(qGeneral);
 
                 const mostrar = okPaciente && okVacuna && okDosis && okEstado && okGeneral;
-                fila.style.display = mostrar ? 'table-row' : 'none';
+                fila.dataset.filtroOculto = mostrar ? '0' : '1';
                 if (mostrar) visibles++;
             });
 
-            if (filaSinResultados) {
-                filaSinResultados.classList.toggle('d-none', visibles > 0);
-            }
+            paginadorVacunas.actualizar(true);
 
             const hayFiltros = qPaciente !== '' || qVacuna !== '' || qDosis !== '' || qEstado !== '' || qGeneral !== '';
             if (btnLimpiar) {

@@ -391,10 +391,10 @@ foreach ($vacunas as $vacuna) {
                                                             <th class="pb-3 fw-bold">ACCIONES</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody>
+                                                    <tbody id="tbodyVacunasExpediente">
                                                         <?php foreach ($vacunas as $vacuna): ?>
                                                             <?php $estado = estado_dosis($vacuna); ?>
-                                                            <tr style="border-bottom: 1px solid #f9fcfe;">
+                                                            <tr class="fila-vacuna-expediente" style="border-bottom: 1px solid #f9fcfe;">
                                                                 <td class="fw-semibold"><?php echo htmlspecialchars($vacuna['nombre_vacuna']); ?></td>
                                                                 <td><span class="subtitulo-item"><?php echo htmlspecialchars($vacuna['dosis']); ?></span></td>
                                                                 <td><span class="subtitulo-item"><?php echo htmlspecialchars(formatear_fecha($vacuna['fecha_aplicacion'])); ?></span></td>
@@ -423,6 +423,7 @@ foreach ($vacunas as $vacuna) {
                                                     </tbody>
                                                 </table>
                                             </div>
+                                            <div id="paginacionVacunasExpediente"></div>
                                         <?php else: ?>
                                             <div class="text-center py-5 text-muted small">
                                                 <i class="bi bi-shield-x fs-2 d-block mb-2 text-secondary"></i>
@@ -576,9 +577,16 @@ foreach ($vacunas as $vacuna) {
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <?php include __DIR__ . '/templates/paginacion_tabla.php'; ?>
     <script>
         // Abre la pestaña de vacunas cuando se llega desde el enlace ...#vacunas
         document.addEventListener('DOMContentLoaded', function () {
+            crearPaginadorTabla({
+                tbodySelector: '#tbodyVacunasExpediente',
+                rowSelector: '.fila-vacuna-expediente',
+                containerId: 'paginacionVacunasExpediente',
+                perPage: 5
+            });
             if (window.location.hash === '#vacunas') {
                 const trigger = document.querySelector('#tab-vacunas');
                 if (trigger) {
