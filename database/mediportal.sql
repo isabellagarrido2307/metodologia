@@ -182,8 +182,8 @@ INSERT INTO cat_antecedentes (categoria, nombre_antecedente, es_critico) VALUES
 -- SEED DATA: PEDIATRAS INICIALES
 -- =====================================================
 INSERT INTO pediatras (id_pediatra, nombres, apellidos, cedula, mpps, colegio_medico, especialidad, email, password, telefono, activo, created_at) VALUES
-(1, 'Isabella', 'Garrido', '31257420', '1234', '', 'Pediatría y Puericultura', 'isabellasofia2006@gmail.com', 'nube2002', '', 1, '2026-10-26 01:03:34'),
-(3, 'Mary', 'Anuel', '9222222', '123456', '1122', 'Pediatría y Puericultura', 'mary@gmail.com', 'mia2006', '1234567', 1, '2026-10-26 02:25:52');
+(1, 'Isabella', 'Garrido', '31257420', '1234', '', 'Pediatría y Puericultura', 'isabellasofia2006@gmail.com', '$2y$10$qWvFAb05UhkEyaRxJIqHVeSC4HRlmtTzoUcLtqlvyPgI3dO8P8WzK', '', 1, '2026-10-26 01:03:34'),
+(3, 'Mary', 'Anuel', '9222222', '123456', '1122', 'Pediatría y Puericultura', 'mary@gmail.com', '$2y$10$DJIa3V1dFtl2j20lJMZp7Ov0Zj/afm38bOKWbZ1v5Obj5QYfwNKvC', '1234567', 1, '2026-10-26 02:25:52');
 
 -- =====================================================
 -- SEED DATA: REPRESENTANTES Y PACIENTES INICIALES
@@ -204,6 +204,32 @@ INSERT INTO paciente_antecedentes (paciente_id, antecedente_id) VALUES
 
 INSERT INTO vacunas (id_vacuna, paciente_id, id_pediatra, nombre_vacuna, dosis, fecha_aplicacion, proxima_dosis, lote, observaciones, created_at) VALUES
 (1, 1, 1, 'Polio (VPI/VPO)', '2da dosis', '2026-11-15', NULL, '560', '', '2026-11-15 21:15:34');
+
+-- =====================================================
+-- 8. TABLA ESQUEMA_VACUNACION (Catálogo de referencia)
+-- =====================================================
+DROP TABLE IF EXISTS esquema_vacunacion;
+CREATE TABLE esquema_vacunacion (
+    id_esquema INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    edad_recomendada VARCHAR(80) NOT NULL,
+    descripcion VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO esquema_vacunacion (nombre, edad_recomendada, descripcion) VALUES
+('BCG', 'Recién nacido', 'Protege contra tuberculosis'),
+('Hepatitis B', 'Recién nacido', 'Primera dosis al nacer'),
+('Pentavalente', '2, 4 y 6 meses', 'Difteria, tétanos, tosferina, Hib y hepatitis B'),
+('Polio (VPI/VPO)', '2, 4 y 6 meses', 'Prevención de la poliomielitis'),
+('Rotavirus', '2 y 4 meses', 'Protección contra diarreas graves'),
+('Neumococo', '2, 4 y 12 meses', 'Infecciones por neumococo'),
+('SRP (Triple viral)', '12 meses', 'Sarampión, rubéola y parotiditis'),
+('Varicela', '12 a 15 meses', 'Prevención de la varicela'),
+('Hepatitis A', '12 a 18 meses', 'Protección hepática'),
+('DPT / Tdap', '18 meses y refuerzos', 'Refuerzo difteria, tétanos y tosferina'),
+('VPH', '9 a 14 años', 'Virus del papiloma humano'),
+('Influenza', 'Anual', 'Vacunación estacional');
 
 SET FOREIGN_KEY_CHECKS = 1;
 

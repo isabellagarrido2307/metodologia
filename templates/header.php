@@ -12,7 +12,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Estilos personalizados -->
-    <link rel="stylesheet" href="styles/Index.css">
-    <link rel="stylesheet" href="styles/registro.css">
+    <link rel="stylesheet" href="styles/Index.css?v=<?php echo @filemtime(__DIR__ . '/../styles/Index.css') ?: '1'; ?>">
+    <link rel="stylesheet" href="styles/registro.css?v=<?php echo @filemtime(__DIR__ . '/../styles/registro.css') ?: '1'; ?>">
     <link rel="stylesheet" href="styles/dashboard.css?v=<?php echo @filemtime(__DIR__ . '/../styles/dashboard.css') ?: '1'; ?>">
 </head>

@@ -1,6 +1,7 @@
 <?php
 session_start();
-include('bddConexion.php'); 
+include('bddConexion.php');
+require_once(__DIR__ . '/utilidades.php');
 
 $pagina_destino = '../registro.php'; 
 
@@ -47,12 +48,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $stmt_verificar->close();
         }
 
+        // Hashear la contraseña antes de guardarla en la base de datos
+        $password_hash = hashear_password($password);
+
         // Insertar el nuevo pediatra en la base de datos
-        // Nota: la columna `password` almacena la clave en texto plano (esquema actual).
         $sql_insertar = "INSERT INTO pediatras (nombres, apellidos, cedula, mpps, colegio_medico, especialidad, email, password, telefono, activo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)";
 
         if ($stmt = $mysqli->prepare($sql_insertar)) {
-            $stmt->bind_param("sssssssss", $nombres, $apellidos, $cedula, $mpps, $colegio_medico, $especialidad, $email, $password, $telefono);
+            $stmt->bind_param("sssssssss", $nombres, $apellidos, $cedula, $mpps, $colegio_medico, $especialidad, $email, $password_hash, $telefono);
 
             if ($stmt->execute()) {
                 $_SESSION['swal_message'] = [

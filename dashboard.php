@@ -40,7 +40,7 @@ if ($tiene_vacunas) {
                                          WHERE v.proxima_dosis IS NOT NULL
                                            AND v.proxima_dosis <= DATE_ADD(CURDATE(), INTERVAL 30 DAY)
                                          ORDER BY v.proxima_dosis ASC
-                                         LIMIT 3");
+                                         LIMIT 6");
 
     if ($resultado_alertas) {
         while ($fila_alerta = $resultado_alertas->fetch_assoc()) {
@@ -69,19 +69,88 @@ if ($tiene_vacunas) {
                     </div>
                     <div class="acciones-cabecera">
                         <!-- Barra de Búsqueda -->
-                        <form method="GET" action="pacientes.php">
-                            <div class="barra-busqueda">
-                                <span class="icono-busqueda"><i class="bi bi-search"></i></span>
-                                <input type="text" name="busqueda" class="input-busqueda" placeholder="Ingrese nombre del paciente">
+                        <?php
+                        $busqueda_sugerencias = [];
+                        $res_busq_dash = $mysqli->query("SELECT id, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido FROM pacientes WHERE activo = 1 ORDER BY primer_nombre ASC, primer_apellido ASC");
+                        if ($res_busq_dash) {
+                            while ($p_dash = $res_busq_dash->fetch_assoc()) {
+                                $busqueda_sugerencias[] = [
+                                    'texto' => nombre_paciente($p_dash),
+                                    'url' => 'ver_paciente.php?id=' . (int) $p_dash['id'],
+                                ];
+                            }
+                        }
+                        $busqueda_id = 'busquedaSuperiorDashboard';
+                        $busqueda_form_id = 'formBusquedaSuperiorDashboard';
+                        $busqueda_action = 'pacientes.php';
+                        $busqueda_placeholder = 'Ingrese nombre del paciente';
+                        $busqueda_valor = '';
+                        include __DIR__ . '/templates/busqueda_superior.php';
+                        ?>
+
+                        <!-- Botón desplegable de Notificaciones (Registros de Vacunación) -->
+                        <div class="dropdown">
+                            <button type="button"
+                                    class="boton-notificacion"
+                                    id="btnNotificacionesVacunas"
+                                    data-bs-toggle="dropdown"
+                                    data-bs-auto-close="outside"
+                                    aria-expanded="false"
+                                    title="Alertas de vacunación"
+                                    aria-label="Notificaciones de vacunación">
+                                <i class="bi bi-bell fs-5" style="color: #4a80bc;"></i>
+                                <?php if (!empty($alertas_vacunas)): ?>
+                                    <span class="indicador-alerta" title="<?php echo count($alertas_vacunas); ?> alertas pendientes"></span>
+                                <?php endif; ?>
+                            </button>
+
+                            <div class="dropdown-menu dropdown-menu-end menu-notificaciones p-3 border-0 shadow-custom rounded-4" aria-labelledby="btnNotificacionesVacunas">
+                                <div class="encabezado-seccion mb-2">
+                                    <h6 class="titulo-seccion-principal mb-0">Registros de Vacunación</h6>
+                                    <a href="vacunacion.php" class="boton-revision text-decoration-none">Ver más</a>
+                                </div>
+                                <small class="descripcion-seccion d-block mb-3">Pacientes con inmunizaciones programadas o vencidas.</small>
+
+                                <div class="lista-vacunas lista-notificaciones-scroll">
+                                    <?php if (!empty($alertas_vacunas)): ?>
+                                        <?php foreach ($alertas_vacunas as $alerta): ?>
+                                            <?php $es_critica = strtotime($alerta['proxima_dosis']) < strtotime(date('Y-m-d')); ?>
+                                            <div class="elemento-vacuna">
+                                                <div class="info-vacuna">
+                                                    <div>
+                                                        <h6 class="nombre-vacuna"><?php echo htmlspecialchars(nombre_paciente($alerta)); ?></h6>
+                                                        <small class="<?php echo $es_critica ? 'texto-alerta-critica' : 'texto-alerta-normal'; ?>">
+                                                            <?php echo htmlspecialchars($alerta['nombre_vacuna']); ?> ·
+                                                            <?php echo $es_critica ? 'Venció el ' : 'Próxima dosis: '; ?>
+                                                            <?php echo htmlspecialchars(formatear_fecha($alerta['proxima_dosis'])); ?>
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                                <a href="ver_paciente.php?id=<?php echo (int) $alerta['paciente_id']; ?>#vacunas" class="boton-revision text-decoration-none <?php echo $es_critica ? 'boton-revision-critica' : ''; ?>">
+                                                    Revisar
+                                                </a>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <div class="elemento-vacuna">
+                                            <div class="info-vacuna">
+                                                <div>
+                                                    <h6 class="nombre-vacuna">Sin alertas pendientes</h6>
+                                                    <small class="texto-alerta-normal">Al día</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
                             </div>
-                        </form>
+                        </div>
                     </div>
                 </header>
 
                 <!-- TARJETAS DE ESTADÍSTICAS -->
                 <div class="row g-3 rejilla-estadisticas">
                     <div class="col-xl-3 col-md-6">
-                        <div class="tarjeta-dashboard">
+                        <a href="pacientes.php" class="tarjeta-dashboard tarjeta-stat-enlace">
                             <div class="encabezado-tarjeta-stat">
                                 <div class="icono-stat icono-azul">
                                     <i class="bi bi-people"></i>
@@ -89,10 +158,10 @@ if ($tiene_vacunas) {
                                 <span class="etiqueta-stat">Pacientes activos</span>
                             </div>
                             <h3 class="valor-stat"><?php echo $total_pacientes; ?></h3>
-                        </div>
+                        </a>
                     </div>
                     <div class="col-xl-3 col-md-6">
-                        <div class="tarjeta-dashboard">
+                        <a href="historiales.php" class="tarjeta-dashboard tarjeta-stat-enlace">
                             <div class="encabezado-tarjeta-stat">
                                 <div class="icono-stat icono-azul">
                                     <i class="bi bi-journal-medical"></i>
@@ -100,10 +169,10 @@ if ($tiene_vacunas) {
                                 <span class="etiqueta-stat">Consultas registradas</span>
                             </div>
                             <h3 class="valor-stat"><?php echo $total_consultas; ?></h3>
-                        </div>
+                        </a>
                     </div>
                     <div class="col-xl-3 col-md-6">
-                        <div class="tarjeta-dashboard">
+                        <a href="vacunacion.php" class="tarjeta-dashboard tarjeta-stat-enlace">
                             <div class="encabezado-tarjeta-stat">
                                 <div class="icono-stat icono-azul">
                                     <i class="bi bi-shield-check"></i>
@@ -111,10 +180,10 @@ if ($tiene_vacunas) {
                                 <span class="etiqueta-stat">Dosis registradas</span>
                             </div>
                             <h3 class="valor-stat"><?php echo $total_vacunas; ?></h3>
-                        </div>
+                        </a>
                     </div>
                     <div class="col-xl-3 col-md-6">
-                        <div class="tarjeta-dashboard">
+                        <a href="vacunacion.php?estado=por_revisar" class="tarjeta-dashboard tarjeta-stat-enlace">
                             <div class="encabezado-tarjeta-stat">
                                 <div class="icono-stat <?php echo $vacunas_por_revisar > 0 ? 'icono-amarillo' : 'icono-azul'; ?>">
                                     <i class="bi bi-calendar2-check"></i>
@@ -122,7 +191,7 @@ if ($tiene_vacunas) {
                                 <span class="etiqueta-stat">Vacunas por revisar</span>
                             </div>
                             <h3 class="valor-stat"><?php echo $vacunas_por_revisar; ?></h3>
-                        </div>
+                        </a>
                     </div>
                 </div>
 
@@ -160,9 +229,13 @@ if ($tiene_vacunas) {
                                 <?php endif; ?>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- COLUMNA DERECHA -->
+                    <div class="col-lg-4">
 
                         <!-- Accesos rápidos -->
-                        <div class="tarjeta-dashboard contenedor-seccion">
+                        <div class="tarjeta-dashboard contenedor-seccion h-auto" style="height: auto !important;">
                             <div class="encabezado-seccion">
                                 <div>
                                     <h5 class="titulo-seccion-principal">Accesos rápidos</h5>
@@ -171,7 +244,7 @@ if ($tiene_vacunas) {
                             </div>
 
                             <div class="row g-2">
-                                <div class="col-sm-6">
+                                <div class="col-12">
                                     <a href="nuevo_paciente.php" class="enlace-acceso-rapido">
                                         <div class="info-acceso">
                                             <div class="icono-acceso fondo-azul"><i class="bi bi-person-plus"></i></div>
@@ -183,7 +256,7 @@ if ($tiene_vacunas) {
                                         <i class="bi bi-chevron-right flecha-acceso"></i>
                                     </a>
                                 </div>
-                                <div class="col-sm-6">
+                                <div class="col-12">
                                     <a href="historiales.php" class="enlace-acceso-rapido">
                                         <div class="info-acceso">
                                             <div class="icono-acceso fondo-cian"><i class="bi bi-journal-medical"></i></div>
@@ -195,7 +268,7 @@ if ($tiene_vacunas) {
                                         <i class="bi bi-chevron-right flecha-acceso"></i>
                                     </a>
                                 </div>
-                                <div class="col-sm-6">
+                                <div class="col-12">
                                     <a href="vacunacion.php" class="enlace-acceso-rapido">
                                         <div class="info-acceso">
                                             <div class="icono-acceso fondo-amarillo"><i class="bi bi-shield-plus"></i></div>
@@ -207,7 +280,7 @@ if ($tiene_vacunas) {
                                         <i class="bi bi-chevron-right flecha-acceso"></i>
                                     </a>
                                 </div>
-                                <div class="col-sm-6">
+                                <div class="col-12">
                                     <a href="configuracion.php" class="enlace-acceso-rapido">
                                         <div class="info-acceso">
                                             <div class="icono-acceso fondo-verde"><i class="bi bi-gear"></i></div>
@@ -219,73 +292,6 @@ if ($tiene_vacunas) {
                                         <i class="bi bi-chevron-right flecha-acceso"></i>
                                     </a>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- COLUMNA DERECHA -->
-                    <div class="col-lg-4">
-
-                        <!-- Registros de Vacunación -->
-                        <div class="tarjeta-dashboard contenedor-seccion">
-                            <div class="encabezado-seccion mb-2">
-                                <h5 class="titulo-seccion-principal mb-0">Registros de Vacunación</h5>
-                                <a href="vacunacion.php" class="enlace-accion">Ver más</a>
-                            </div>
-                            <small class="descripcion-seccion d-block mb-3">Pacientes con inmunizaciones programadas o vencidas.</small>
-
-                            <div class="lista-vacunas">
-                                <?php if (!empty($alertas_vacunas)): ?>
-                                    <?php foreach ($alertas_vacunas as $alerta): ?>
-                                        <?php $es_critica = strtotime($alerta['proxima_dosis']) < strtotime(date('Y-m-d')); ?>
-                                        <div class="elemento-vacuna">
-                                            <div class="info-vacuna">
-                                                <div>
-                                                    <h6 class="nombre-vacuna"><?php echo htmlspecialchars(nombre_paciente($alerta)); ?></h6>
-                                                    <small class="<?php echo $es_critica ? 'texto-alerta-critica' : 'texto-alerta-normal'; ?>">
-                                                        <?php echo htmlspecialchars($alerta['nombre_vacuna']); ?> ·
-                                                        <?php echo $es_critica ? 'Venció el ' : 'Próxima dosis: '; ?>
-                                                        <?php echo htmlspecialchars(formatear_fecha($alerta['proxima_dosis'])); ?>
-                                                    </small>
-                                                </div>
-                                            </div>
-                                            <a href="ver_paciente.php?id=<?php echo (int) $alerta['paciente_id']; ?>#vacunas" class="boton-revision text-decoration-none <?php echo $es_critica ? 'boton-revision-critica' : ''; ?>">
-                                                Revisar
-                                            </a>
-                                        </div>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <div class="elemento-vacuna">
-                                        <div class="info-vacuna">
-                                            <div>
-                                                <h6 class="nombre-vacuna">Sin alertas pendientes</h6>
-                                                <small class="texto-alerta-normal">Al día</small>
-                                            </div>
-                                        </div>
-                                        <a href="vacunacion.php" class="boton-revision text-decoration-none">Revisar</a>
-                                    </div>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-
-                        <!-- Resumen del consultorio -->
-                        <div class="tarjeta-dashboard contenedor-seccion">
-                            <h5 class="titulo-seccion-principal mb-3">Resumen del consultorio</h5>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-light-subtle">
-                                <span class="descripcion-seccion">Pacientes activos</span>
-                                <strong><?php echo $total_pacientes; ?></strong>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-light-subtle">
-                                <span class="descripcion-seccion">Consultas registradas</span>
-                                <strong><?php echo $total_consultas; ?></strong>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-light-subtle">
-                                <span class="descripcion-seccion">Dosis registradas</span>
-                                <strong><?php echo $total_vacunas; ?></strong>
-                            </div>
-                            <div class="d-flex justify-content-between py-2">
-                                <span class="descripcion-seccion">Por revisar</span>
-                                <strong class="<?php echo $vacunas_por_revisar > 0 ? 'text-warning-emphasis' : ''; ?>"><?php echo $vacunas_por_revisar; ?></strong>
                             </div>
                         </div>
 

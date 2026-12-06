@@ -205,6 +205,29 @@ foreach ($vacunas as $vacuna) {
                                 <div class="tab-content" id="contenidoExpediente">
                                     <!-- DATOS DEL PACIENTE -->
                                     <div class="tab-pane fade show active" id="panel-resumen" role="tabpanel" aria-labelledby="tab-resumen">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <small class="text-muted fw-semibold">Información general y contacto</small>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 border-0 py-1 px-2 fw-semibold btn-editar-paciente"
+                                                    data-id="<?php echo (int) $paciente['id']; ?>"
+                                                    data-origen="expediente"
+                                                    data-primer-nombre="<?php echo htmlspecialchars($paciente['primer_nombre'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-segundo-nombre="<?php echo htmlspecialchars($paciente['segundo_nombre'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-primer-apellido="<?php echo htmlspecialchars($paciente['primer_apellido'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-segundo-apellido="<?php echo htmlspecialchars($paciente['segundo_apellido'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-fecha-nacimiento="<?php echo htmlspecialchars($paciente['fecha_nacimiento'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-sexo="<?php echo htmlspecialchars(normalizar_sexo($paciente['sexo'] ?? '') ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-lugar-nacimiento="<?php echo htmlspecialchars($paciente['lugar_nacimiento'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-nombre-representante="<?php echo htmlspecialchars($paciente['nombre_representante'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-apellido-representante="<?php echo htmlspecialchars($paciente['apellido_representante'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-cedula-representante="<?php echo htmlspecialchars($paciente['cedula_representante'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-parentesco="<?php echo htmlspecialchars($paciente['parentesco'] ?? 'Madre', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-telefono-contacto="<?php echo htmlspecialchars($paciente['telefono_contacto'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-direccion="<?php echo htmlspecialchars($paciente['direccion'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    title="Editar datos del paciente">
+                                                <i class="bi bi-pencil-square"></i> Editar datos
+                                            </button>
+                                        </div>
                                         <div class="row g-3">
                                             <div class="col-md-6">
                                                 <div class="p-3 rounded-3 h-100" style="background-color: #f9fcfe; border: 1px solid #eaf4fe;">
@@ -297,7 +320,27 @@ foreach ($vacunas as $vacuna) {
                                                                     ?>
                                                                 </small>
                                                             </div>
-                                                            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">Consulta</span>
+                                                            <div class="d-flex align-items-center gap-2">
+                                                                <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">Consulta</span>
+                                                                <button type="button"
+                                                                        class="btn btn-sm btn-outline-primary border-0 py-1 px-2 d-inline-flex align-items-center gap-1 fw-semibold btn-editar-consulta"
+                                                                        data-id-consulta="<?php echo (int) $consulta['id_consulta']; ?>"
+                                                                        data-id-paciente="<?php echo (int) $paciente['id']; ?>"
+                                                                        data-origen="expediente"
+                                                                        data-nombre-paciente="<?php echo htmlspecialchars(nombre_paciente($paciente), ENT_QUOTES, 'UTF-8'); ?>"
+                                                                        data-fecha-consulta="<?php echo htmlspecialchars(!empty($consulta['fecha_consulta']) ? date('Y-m-d\TH:i', strtotime($consulta['fecha_consulta'])) : '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                        data-motivo-consulta="<?php echo htmlspecialchars($consulta['motivo_consulta'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                        data-peso="<?php echo htmlspecialchars($consulta['peso'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                        data-talla="<?php echo htmlspecialchars($consulta['talla'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                        data-circunferencia-cefalica="<?php echo htmlspecialchars($consulta['circunferencia_cefalica'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                        data-examen-fisico="<?php echo htmlspecialchars($consulta['examen_fisico'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                        data-diagnostico="<?php echo htmlspecialchars($consulta['diagnostico'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                        data-tratamiento="<?php echo htmlspecialchars($consulta['tratamiento'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                        title="Editar consulta"
+                                                                        aria-label="Editar consulta">
+                                                                    <i class="bi bi-pencil-square"></i>
+                                                                </button>
+                                                            </div>
                                                         </div>
 
                                                         <?php if (!empty($consulta['diagnostico'])): ?>
@@ -345,6 +388,7 @@ foreach ($vacunas as $vacuna) {
                                                             <th class="pb-3 fw-bold">APLICACIÓN</th>
                                                             <th class="pb-3 fw-bold">PRÓXIMA</th>
                                                             <th class="pb-3 fw-bold">ESTADO</th>
+                                                            <th class="pb-3 fw-bold">ACCIONES</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -356,6 +400,24 @@ foreach ($vacunas as $vacuna) {
                                                                 <td><span class="subtitulo-item"><?php echo htmlspecialchars(formatear_fecha($vacuna['fecha_aplicacion'])); ?></span></td>
                                                                 <td><span class="subtitulo-item"><?php echo htmlspecialchars(formatear_fecha($vacuna['proxima_dosis'], 'd/m/Y', 'No programada')); ?></span></td>
                                                                 <td><span class="badge rounded-pill <?php echo htmlspecialchars($estado['clase']); ?> px-3 py-2"><?php echo htmlspecialchars($estado['texto']); ?></span></td>
+                                                                <td>
+                                                                    <button type="button"
+                                                                            class="boton-secundario border-0 d-inline-flex align-items-center justify-content-center py-1 px-2 btn-editar-vacuna"
+                                                                            data-id-vacuna="<?php echo (int) $vacuna['id_vacuna']; ?>"
+                                                                            data-id-paciente="<?php echo (int) $paciente['id']; ?>"
+                                                                            data-origen="expediente"
+                                                                            data-nombre-paciente="<?php echo htmlspecialchars(nombre_paciente($paciente), ENT_QUOTES, 'UTF-8'); ?>"
+                                                                            data-nombre-vacuna="<?php echo htmlspecialchars($vacuna['nombre_vacuna'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                            data-dosis="<?php echo htmlspecialchars($vacuna['dosis'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                            data-fecha-aplicacion="<?php echo htmlspecialchars($vacuna['fecha_aplicacion'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                            data-proxima-dosis="<?php echo htmlspecialchars($vacuna['proxima_dosis'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                            data-lote="<?php echo htmlspecialchars($vacuna['lote'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                            data-observaciones="<?php echo htmlspecialchars($vacuna['observaciones'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                            title="Editar dosis"
+                                                                            aria-label="Editar dosis">
+                                                                        <i class="bi bi-pencil-square"></i>
+                                                                    </button>
+                                                                </td>
                                                             </tr>
                                                         <?php endforeach; ?>
                                                     </tbody>
@@ -507,6 +569,9 @@ foreach ($vacunas as $vacuna) {
 
     <?php if ($paciente): ?>
         <?php include __DIR__ . '/templates/modal_antecedentes.php'; ?>
+        <?php include __DIR__ . '/templates/modal_editar_paciente.php'; ?>
+        <?php include __DIR__ . '/templates/modal_editar_consulta.php'; ?>
+        <?php include __DIR__ . '/templates/modal_editar_vacuna.php'; ?>
     <?php endif; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

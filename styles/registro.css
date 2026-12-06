@@ -1,26 +1,41 @@
+/* ================================================= */
+/* PALETA DE DISEÑO MEDIPORTAL (Cohesiva)            */
+/* #f9fcfe - Fondo general limpio                    */
+/* #eaf4fe - Fondos de tarjetas y bordes sutiles     */
+/* #9bc7f8 - Acentos, bordes activos y botones       */
+/* #4a80bc - Enlaces, íconos y acentos de texto      */
+/* ================================================= */
+
 body {
     font-family: 'Montserrat', sans-serif !important;
 }
 
-/* Opcional: Asegurar que los inputs y botones también hereden la tipografía */
 input, button, select, textarea {
     font-family: 'Montserrat', sans-serif !important;
 }
+
 .cuerpo-registro {
-    background-color: #f8fafc;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-image: url('../img/login-bg-pediatrico.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-color: #f9fcfe;
+    color: #1e293b;
 }
 
 .tarjeta-registro {
     background-color: #ffffff;
     border-radius: 1rem;
-    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.06) !important;
+    border: 1px solid #eaf4fe !important;
+    box-shadow: 0 20px 40px rgba(155, 199, 248, 0.18) !important;
 }
 
 .icono-cabecera-registro {
-    width: 50px;
-    height: 50px;
-    background-color: #eff6ff;
+    width: 54px;
+    height: 54px;
+    background-color: #eaf4fe;
+    color: #4a80bc;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -33,21 +48,23 @@ input, button, select, textarea {
     color: #475569;
     text-transform: uppercase;
     letter-spacing: 0.03em;
+    margin-bottom: 0.4rem;
 }
 
 .campo-formulario {
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background-color: #f9fcfe;
+    border: 1px solid #eaf4fe;
     font-size: 0.95rem;
     color: #1e293b;
     padding: 0.6rem 0.75rem;
+    border-radius: 0.65rem;
     transition: all 0.2s ease;
 }
 
 .campo-formulario:focus {
     background-color: #ffffff;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.1);
+    border-color: #9bc7f8;
+    box-shadow: 0 0 0 0.25rem rgba(155, 199, 248, 0.35);
 }
 
 .campo-formulario::placeholder {
@@ -55,19 +72,47 @@ input, button, select, textarea {
 }
 
 .contenedor-grupo-password {
-    background-color: #f8fafc;
-    border-color: #e2e8f0 !important;
+    background-color: #f9fcfe;
+    border: 1px solid #eaf4fe !important;
+    border-radius: 0.65rem !important;
+    transition: all 0.2s ease;
+}
+
+.contenedor-grupo-password:focus-within {
+    background-color: #ffffff;
+    border-color: #9bc7f8 !important;
+    box-shadow: 0 0 0 0.25rem rgba(155, 199, 248, 0.35);
 }
 
 .boton-primario {
-    background-color: #2563eb;
-    border-color: #2563eb;
-    border-radius: 0.5rem;
+    background-color: #9bc7f8 !important;
+    border: 1px solid #9bc7f8 !important;
+    color: #1e293b !important;
+    font-weight: 600;
+    border-radius: 50rem;
+    padding: 0.6rem 1.75rem;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     transition: all 0.2s ease-in-out;
 }
 
 .boton-primario:hover {
-    background-color: #1d4ed8;
-    border-color: #1d4ed8;
+    background-color: #88b7f5 !important;
+    border-color: #88b7f5 !important;
+    color: #0f172a !important;
     transform: translateY(-1px);
+}
+
+.enlace-registro {
+    color: #4a80bc !important;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.enlace-registro:hover {
+    color: #2c5e9a !important;
+    text-decoration: underline;
 }

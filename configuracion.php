@@ -103,7 +103,7 @@ if ($id_sesion > 0) {
                                         </div>
                                     </div>
 
-                                    <div class="d-grid d-sm-flex justify-content-sm-end mt-4">
+                                    <div class="d-flex justify-content-end mt-4">
                                         <button type="submit" class="boton-revision border-0 px-4 py-2">Guardar cambios</button>
                                     </div>
                                 </form>
@@ -137,7 +137,7 @@ if ($id_sesion > 0) {
                                         </div>
                                     </div>
 
-                                    <div class="d-grid d-sm-flex justify-content-sm-end mt-4">
+                                    <div class="d-flex justify-content-end mt-4">
                                         <button type="submit" class="boton-secundario border-0 px-4 py-2">Actualizar contraseña</button>
                                     </div>
                                 </form>

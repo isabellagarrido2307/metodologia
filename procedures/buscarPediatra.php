@@ -1,6 +1,7 @@
 <?php
 session_start();
-include('bddConexion.php'); 
+include('bddConexion.php');
+require_once(__DIR__ . '/utilidades.php');
 
 $pagina_destino = '../Index.php'; 
 
@@ -26,10 +27,18 @@ if (isset($_POST['Cedula']) && isset($_POST['password'])) {
 
             if($resultado->num_rows === 1) {
                 $row = $resultado->fetch_assoc();
-                
-                // 2. COMO NO USAS HASH: Comparamos directamente el texto plano
-                // (Cambia $row['contrasena'] por el nombre real de tu columna en la BD si es diferente)
-                if ($password_ingresada === $row['password']) {
+                $requiere_rehash = false;
+
+                if (verificar_password($password_ingresada, $row['password'], $requiere_rehash)) {
+                    // Migrar contraseñas heredadas o hashes desactualizados al iniciar sesión
+                    if ($requiere_rehash) {
+                        $nuevo_hash = hashear_password($password_ingresada);
+                        if ($stmt_rehash = $mysqli->prepare("UPDATE pediatras SET password = ? WHERE id_pediatra = ?")) {
+                            $stmt_rehash->bind_param("si", $nuevo_hash, $row['id_pediatra']);
+                            $stmt_rehash->execute();
+                            $stmt_rehash->close();
+                        }
+                    }
                     
                     $_SESSION['id_pediatra'] = $row['id_pediatra'];
                     $_SESSION['cedula'] = $row['cedula'];

@@ -14,10 +14,10 @@ include __DIR__ . '/templates/header.php';
                     <!-- Encabezado -->
                     <div class="text-center mb-4">
                         <div class="icono-cabecera-registro mx-auto mb-3">
-                            <i class="bi bi-person-plus-fill fs-4 text-primary"></i>
+                            <i class="bi bi-person-plus-fill fs-4"></i>
                         </div>
-                        <h3 class="fw-bold text-dark mb-1">Registro de Pediatra</h3>
-                        <p class="text-muted small">Complete los datos profesionales para registrarse en el sistema del Centro Médico El Valle.</p>
+                        <h3 class="fw-bold text-dark mb-2">Registro de Pediatra</h3>
+                        <p class="text-muted small mb-0">Complete los datos profesionales para registrarse en el sistema del Centro Médico El Valle.</p>
                     </div>
 
                     <!-- Mensaje de Alerta (si existe) -->
@@ -96,13 +96,13 @@ include __DIR__ . '/templates/header.php';
                         </div>
 
                         <!-- Botón de Registro -->
-                        <div class="d-grid mb-3">
-                            <button type="submit" class="btn boton-primario py-2.5 fw-medium text-white shadow-sm">Registrarse en el Sistema</button>
+                        <div class="d-flex justify-content-center mb-4">
+                            <button type="submit" class="boton-primario shadow-sm">Registrarse en el Sistema</button>
                         </div>
 
                         <!-- Enlace para volver al Login -->
-                        <div class="text-center pt-2 border-top">
-                            <p class="text-muted small mb-0">¿Ya posee una cuenta? <a href="Index.php" class="text-primary text-decoration-none fw-medium">Iniciar Sesión</a></p>
+                        <div class="text-center pt-3 border-top" style="border-color: #eaf4fe !important;">
+                            <p class="text-muted small mb-0">¿Ya posee una cuenta? <a href="Index.php" class="enlace-registro ms-1">Iniciar Sesión</a></p>
                         </div>
 
                     </form>

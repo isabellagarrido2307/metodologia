@@ -8,6 +8,33 @@ include('procedures/utilidades.php');
 $emergencias_lista = lista_datos_emergencia($mysqli);
 $condiciones_lista = lista_condiciones_comunes($mysqli);
 $grupos_lista      = lista_grupos_sanguineos();
+
+// Permite prellenar el nombre cuando se llega desde el buscador de pacientes.
+$nombre_prellenado = trim((string) ($_GET['nombre'] ?? ''));
+$partes_nombre     = $nombre_prellenado !== '' ? preg_split('/\s+/', $nombre_prellenado, -1, PREG_SPLIT_NO_EMPTY) : [];
+$partes_nombre     = is_array($partes_nombre) ? $partes_nombre : [];
+$prefijo_nombre    = [
+    'primer_nombre'     => '',
+    'segundo_nombre'    => '',
+    'primer_apellido'   => '',
+    'segundo_apellido'  => '',
+];
+
+if (count($partes_nombre) === 1) {
+    $prefijo_nombre['primer_nombre'] = $partes_nombre[0];
+} elseif (count($partes_nombre) === 2) {
+    $prefijo_nombre['primer_nombre']   = $partes_nombre[0];
+    $prefijo_nombre['primer_apellido'] = $partes_nombre[1];
+} elseif (count($partes_nombre) === 3) {
+    $prefijo_nombre['primer_nombre']   = $partes_nombre[0];
+    $prefijo_nombre['segundo_nombre']  = $partes_nombre[1];
+    $prefijo_nombre['primer_apellido'] = $partes_nombre[2];
+} elseif (count($partes_nombre) >= 4) {
+    $prefijo_nombre['primer_nombre']    = $partes_nombre[0];
+    $prefijo_nombre['segundo_nombre']   = $partes_nombre[1];
+    $prefijo_nombre['primer_apellido']  = $partes_nombre[2];
+    $prefijo_nombre['segundo_apellido'] = implode(' ', array_slice($partes_nombre, 3));
+}
 ?>
 
 <body class="cuerpo-dashboard min-vh-100 py-5">
@@ -53,22 +80,22 @@ $grupos_lista      = lista_grupos_sanguineos();
                             <!-- Primer Nombre -->
                             <div class="col-md-3 mb-3">
                                 <label for="primer_nombre" class="form-label fw-semibold text-secondary small">1er Nombre</label>
-                                <input type="text" class="form-control" id="primer_nombre" name="primer_nombre" placeholder="Ej. Juan" required style="border-color: #eaf4fe; background-color: #f9fcfe;">
+                                <input type="text" class="form-control" id="primer_nombre" name="primer_nombre" placeholder="Ej. Juan" value="<?php echo htmlspecialchars($prefijo_nombre['primer_nombre'], ENT_QUOTES, 'UTF-8'); ?>" required style="border-color: #eaf4fe; background-color: #f9fcfe;">
                             </div>
                             <!-- Segundo Nombre -->
                             <div class="col-md-3 mb-3">
                                 <label for="segundo_nombre" class="form-label fw-semibold text-secondary small">2do Nombre</label>
-                                <input type="text" class="form-control" id="segundo_nombre" name="segundo_nombre" placeholder="Ej. Carlos" style="border-color: #eaf4fe; background-color: #f9fcfe;">
+                                <input type="text" class="form-control" id="segundo_nombre" name="segundo_nombre" placeholder="Ej. Carlos" value="<?php echo htmlspecialchars($prefijo_nombre['segundo_nombre'], ENT_QUOTES, 'UTF-8'); ?>" style="border-color: #eaf4fe; background-color: #f9fcfe;">
                             </div>
                             <!-- Primer Apellido -->
                             <div class="col-md-3 mb-3">
                                 <label for="primer_apellido" class="form-label fw-semibold text-secondary small">1er Apellido</label>
-                                <input type="text" class="form-control" id="primer_apellido" name="primer_apellido" placeholder="Ej. Pérez" required style="border-color: #eaf4fe; background-color: #f9fcfe;">
+                                <input type="text" class="form-control" id="primer_apellido" name="primer_apellido" placeholder="Ej. Pérez" value="<?php echo htmlspecialchars($prefijo_nombre['primer_apellido'], ENT_QUOTES, 'UTF-8'); ?>" required style="border-color: #eaf4fe; background-color: #f9fcfe;">
                             </div>
                             <!-- Segundo Apellido -->
                             <div class="col-md-3 mb-3">
                                 <label for="segundo_apellido" class="form-label fw-semibold text-secondary small">2do Apellido</label>
-                                <input type="text" class="form-control" id="segundo_apellido" name="segundo_apellido" placeholder="Ej. Gómez" style="border-color: #eaf4fe; background-color: #f9fcfe;">
+                                <input type="text" class="form-control" id="segundo_apellido" name="segundo_apellido" placeholder="Ej. Gómez" value="<?php echo htmlspecialchars($prefijo_nombre['segundo_apellido'], ENT_QUOTES, 'UTF-8'); ?>" style="border-color: #eaf4fe; background-color: #f9fcfe;">
                             </div>
                         </div>
 
@@ -281,8 +308,8 @@ $grupos_lista      = lista_grupos_sanguineos();
 
 
                         <!-- Botón de Registro -->
-                        <div class="d-grid mb-2">
-                            <button type="submit" class="boton-revision py-2 fw-bold text-center border-0 text-decoration-none" style="background-color: #9bc7f8; color: #1e293b; font-size: 0.95rem; padding: 0.6rem 1rem;">
+                        <div class="d-flex justify-content-end mt-4 mb-2">
+                            <button type="submit" class="boton-revision py-2 px-4 fw-bold text-center border-0 text-decoration-none" style="font-size: 0.92rem;">
                                 Guardar y Registrar Paciente
                             </button>
                         </div>

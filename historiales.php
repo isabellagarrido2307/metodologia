@@ -82,15 +82,36 @@ $pacientes_selector = $mysqli->query("SELECT id, primer_nombre, segundo_nombre, 
                 <header class="cabecera-principal flex-wrap gap-3">
                     <div>
                         <h2 class="titulo-pagina">Historiales clínicos</h2>
-                        <p class="subtitulo-pagina">Consulte las consultas registradas y abra el expediente de cada paciente.</p>
+                        <p class="subtitulo-pagina">Consultas registradas y expediente de cada paciente.</p>
                     </div>
                     <div class="acciones-cabecera">
-                        <form method="GET" action="historiales.php">
-                            <div class="barra-busqueda">
-                                <span class="icono-busqueda"><i class="bi bi-search"></i></span>
-                                <input type="text" name="busqueda" class="input-busqueda" placeholder="Buscar por paciente, motivo o diagnóstico..." value="<?php echo htmlspecialchars($busqueda); ?>">
-                            </div>
-                        </form>
+                        <?php
+                        $busqueda_sugerencias = [];
+                        $vistos_hist = [];
+                        foreach ($consultas as $c_sug) {
+                            $nom_pac = nombre_paciente($c_sug);
+                            if ($nom_pac !== '' && !isset($vistos_hist['p:' . $nom_pac])) {
+                                $vistos_hist['p:' . $nom_pac] = true;
+                                $busqueda_sugerencias[] = ['texto' => $nom_pac, 'subtitulo' => 'Paciente'];
+                            }
+                            $mot = trim((string) ($c_sug['motivo_consulta'] ?? ''));
+                            if ($mot !== '' && !isset($vistos_hist['m:' . $mot])) {
+                                $vistos_hist['m:' . $mot] = true;
+                                $busqueda_sugerencias[] = ['texto' => $mot, 'subtitulo' => 'Motivo'];
+                            }
+                            $diag = trim((string) ($c_sug['diagnostico'] ?? ''));
+                            if ($diag !== '' && !isset($vistos_hist['d:' . $diag])) {
+                                $vistos_hist['d:' . $diag] = true;
+                                $busqueda_sugerencias[] = ['texto' => $diag, 'subtitulo' => 'Diagnóstico'];
+                            }
+                        }
+                        $busqueda_id = 'busquedaSuperiorHistoriales';
+                        $busqueda_form_id = 'formBusquedaSuperiorHistoriales';
+                        $busqueda_action = 'historiales.php';
+                        $busqueda_placeholder = 'Buscar por paciente o diagnóstico...';
+                        $busqueda_valor = $busqueda;
+                        include __DIR__ . '/templates/busqueda_superior.php';
+                        ?>
                         <button type="button" class="boton-revision py-2 px-3 border-0 d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalNuevaConsulta" <?php echo $pacientes_selector && $pacientes_selector->num_rows > 0 ? '' : 'disabled'; ?>>
                             <i class="bi bi-clipboard2-plus"></i> Nueva consulta
                         </button>
@@ -144,13 +165,10 @@ $pacientes_selector = $mysqli->query("SELECT id, primer_nombre, segundo_nombre, 
                         <div class="encabezado-seccion flex-wrap gap-3 pb-3 mb-3 border-bottom border-light-subtle">
                             <div>
                                 <h5 class="titulo-seccion-principal">Últimas consultas</h5>
-                                <small class="descripcion-seccion">
-                                    <?php echo $busqueda !== '' ? 'Resultados para “' . htmlspecialchars($busqueda) . '”.' : 'Historial de atenciones ordenado de la más reciente a la más antigua.'; ?>
+                                <small class="descripcion-seccion" id="subtituloConsultas">
+                                    <?php echo $busqueda !== '' ? 'Resultados para “' . htmlspecialchars($busqueda) . '”.' : ''; ?>
                                 </small>
                             </div>
-                            <?php if ($busqueda !== ''): ?>
-                                <a href="historiales.php" class="enlace-accion">Limpiar búsqueda</a>
-                            <?php endif; ?>
                         </div>
 
                         <div class="table-responsive">
@@ -162,42 +180,83 @@ $pacientes_selector = $mysqli->query("SELECT id, primer_nombre, segundo_nombre, 
                                         <th scope="col" class="pb-3 fw-bold">MOTIVO</th>
                                         <th scope="col" class="pb-3 fw-bold">DIAGNÓSTICO</th>
                                         <th scope="col" class="pb-3 fw-bold">PEDIATRA</th>
-                                        <th scope="col" class="pb-3 fw-bold text-end">ACCIONES</th>
+                                        <th scope="col" class="pb-3 fw-bold">ACCIONES</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php if (!empty($consultas)): ?>
                                         <?php foreach ($consultas as $consulta): ?>
-                                            <tr class="elemento-item" style="border-bottom: 1px solid #f9fcfe; display: table-row;">
+                                            <?php
+                                            $pac_consulta = nombre_paciente($consulta);
+                                            $motivo_consulta = (string) ($consulta['motivo_consulta'] ?? '');
+                                            $diagnostico_consulta = (string) ($consulta['diagnostico'] ?? '');
+                                            $nombre_doctor = nombre_pediatra($consulta);
+                                            ?>
+                                            <tr class="elemento-item fila-consulta"
+                                                data-paciente="<?php echo htmlspecialchars($pac_consulta); ?>"
+                                                data-motivo="<?php echo htmlspecialchars($motivo_consulta); ?>"
+                                                data-diagnostico="<?php echo htmlspecialchars($diagnostico_consulta); ?>"
+                                                data-pediatra="<?php echo htmlspecialchars($nombre_doctor); ?>"
+                                                style="border-bottom: 1px solid #f9fcfe; display: table-row;">
                                                 <td>
                                                     <div class="d-flex align-items-center">
-                                                        <div class="icono-stat icono-azul me-3" style="width: 38px; height: 38px; font-size: 0.9rem;">
+                                                        <div class="icono-stat icono-azul me-3 flex-shrink-0" style="width: 38px; height: 38px; font-size: 0.9rem;">
                                                             <?php echo htmlspecialchars(iniciales_paciente($consulta)); ?>
                                                         </div>
-                                                        <h6 class="nombre-item mb-0"><?php echo htmlspecialchars(nombre_paciente($consulta)); ?></h6>
+                                                        <h6 class="nombre-item mb-0 text-nowrap"><?php echo htmlspecialchars($pac_consulta); ?></h6>
                                                     </div>
                                                 </td>
-                                                <td>
-                                                    <span class="subtitulo-item"><?php echo htmlspecialchars(formatear_fecha($consulta['fecha_consulta'], 'd/m/Y')); ?></span><br>
-                                                    <small class="text-muted"><?php echo htmlspecialchars(formatear_fecha($consulta['fecha_consulta'], 'H:i')); ?></small>
+                                                <td class="text-nowrap">
+                                                    <span class="subtitulo-item d-block mb-1"><?php echo htmlspecialchars(formatear_fecha($consulta['fecha_consulta'], 'd/m/Y')); ?></span>
+                                                    <small class="text-muted d-block"><?php echo htmlspecialchars(formatear_fecha($consulta['fecha_consulta'], 'H:i')); ?></small>
                                                 </td>
-                                                <td><span class="subtitulo-item"><?php echo htmlspecialchars(resumen_texto($consulta['motivo_consulta'], 45)); ?></span></td>
-                                                <td><span class="subtitulo-item"><?php echo htmlspecialchars(resumen_texto($consulta['diagnostico'], 45)); ?></span></td>
+                                                <td><span class="subtitulo-item"><?php echo htmlspecialchars(resumen_texto($motivo_consulta, 45)); ?></span></td>
+                                                <td><span class="subtitulo-item"><?php echo htmlspecialchars(resumen_texto($diagnostico_consulta, 45)); ?></span></td>
                                                 <td>
                                                     <span class="subtitulo-item">
                                                         <?php
-                                                        $nombre_doctor = nombre_pediatra($consulta);
                                                         echo $nombre_doctor !== '' ? 'Dr(a). ' . htmlspecialchars($nombre_doctor) : 'No asignado';
                                                         ?>
                                                     </span>
                                                 </td>
-                                                <td class="text-end">
-                                                    <a href="ver_paciente.php?id=<?php echo (int) $consulta['id_paciente']; ?>" class="boton-secundario text-decoration-none d-inline-block">
-                                                        Ver expediente
-                                                    </a>
+                                                <td>
+                                                    <div class="d-inline-flex align-items-center justify-content-start gap-2 flex-nowrap">
+                                                        <button type="button"
+                                                                class="boton-secundario border-0 d-inline-flex align-items-center justify-content-center py-1 px-2 btn-editar-consulta"
+                                                                data-id-consulta="<?php echo (int) $consulta['id_consulta']; ?>"
+                                                                data-id-paciente="<?php echo (int) $consulta['id_paciente']; ?>"
+                                                                data-origen="historiales"
+                                                                data-nombre-paciente="<?php echo htmlspecialchars($pac_consulta, ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-fecha-consulta="<?php echo htmlspecialchars(!empty($consulta['fecha_consulta']) ? date('Y-m-d\TH:i', strtotime($consulta['fecha_consulta'])) : '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-motivo-consulta="<?php echo htmlspecialchars($motivo_consulta, ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-peso="<?php echo htmlspecialchars($consulta['peso'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-talla="<?php echo htmlspecialchars($consulta['talla'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-circunferencia-cefalica="<?php echo htmlspecialchars($consulta['circunferencia_cefalica'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-examen-fisico="<?php echo htmlspecialchars($consulta['examen_fisico'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-diagnostico="<?php echo htmlspecialchars($diagnostico_consulta, ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-tratamiento="<?php echo htmlspecialchars($consulta['tratamiento'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                                title="Editar consulta"
+                                                                aria-label="Editar consulta"
+                                                                style="font-size: 0.8rem; font-weight: 600;">
+                                                            <i class="bi bi-pencil-square"></i>
+                                                        </button>
+                                                        <a href="ver_paciente.php?id=<?php echo (int) $consulta['id_paciente']; ?>#consultas"
+                                                           class="boton-secundario text-decoration-none d-inline-flex align-items-center justify-content-center py-1 px-3"
+                                                           title="Ver expediente"
+                                                           aria-label="Ver expediente"
+                                                           style="font-size: 0.8rem; font-weight: 600;">
+                                                            <i class="bi bi-folder2-open"></i>
+                                                        </a>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
+                                        <tr id="filaSinResultadosConsultas" class="d-none">
+                                            <td colspan="6" class="text-center py-5 text-muted small">
+                                                <i class="bi bi-journal-x fs-3 d-block mb-2 text-secondary"></i>
+                                                No se encontraron consultas con ese criterio.
+                                            </td>
+                                        </tr>
                                     <?php else: ?>
                                         <tr>
                                             <td colspan="6" class="text-center py-5 text-muted small">
@@ -233,16 +292,12 @@ $pacientes_selector = $mysqli->query("SELECT id, primer_nombre, segundo_nombre, 
 
                         <div class="row g-3">
                             <div class="col-md-7">
-                                <label for="consulta_paciente" class="form-label fw-semibold text-secondary small">Paciente</label>
-                                <select class="form-select" id="consulta_paciente" name="id_paciente" required style="border-color: #eaf4fe; background-color: #f9fcfe;">
-                                    <option value="">Seleccione un paciente...</option>
-                                    <?php if ($pacientes_selector): ?>
-                                        <?php $pacientes_selector->data_seek(0); ?>
-                                        <?php while ($paciente_opcion = $pacientes_selector->fetch_assoc()): ?>
-                                            <option value="<?php echo (int) $paciente_opcion['id']; ?>"><?php echo htmlspecialchars(nombre_paciente($paciente_opcion)); ?></option>
-                                        <?php endwhile; ?>
-                                    <?php endif; ?>
-                                </select>
+                                <label for="consulta_paciente_texto" class="form-label fw-semibold text-secondary small">Paciente</label>
+                                <?php
+                                $selector_id = 'consulta_paciente';
+                                $selector_name = 'id_paciente';
+                                include __DIR__ . '/templates/selector_paciente.php';
+                                ?>
                             </div>
                             <div class="col-md-5">
                                 <label for="consulta_fecha" class="form-label fw-semibold text-secondary small">Fecha y hora</label>
@@ -292,6 +347,60 @@ $pacientes_selector = $mysqli->query("SELECT id, primer_nombre, segundo_nombre, 
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+    (function () {
+        function normalizar(texto) {
+            return String(texto || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        const inputBusqueda = document.getElementById('busquedaSuperiorHistoriales');
+        const formBusqueda = document.getElementById('formBusquedaSuperiorHistoriales');
+        const subtitulo = document.getElementById('subtituloConsultas');
+        const filaSinResultados = document.getElementById('filaSinResultadosConsultas');
+        const filas = Array.from(document.querySelectorAll('.fila-consulta'));
+
+        function filtrarConsultasEnVivo() {
+            const q = normalizar(inputBusqueda ? inputBusqueda.value : '');
+            let visibles = 0;
+
+            filas.forEach(function (fila) {
+                const pac = normalizar(fila.dataset.paciente);
+                const mot = normalizar(fila.dataset.motivo);
+                const diag = normalizar(fila.dataset.diagnostico);
+                const ped = normalizar(fila.dataset.pediatra);
+                const mostrar = q === '' || pac.includes(q) || mot.includes(q) || diag.includes(q) || ped.includes(q);
+                fila.style.display = mostrar ? 'table-row' : 'none';
+                if (mostrar) visibles++;
+            });
+
+            if (filaSinResultados) {
+                filaSinResultados.classList.toggle('d-none', visibles > 0);
+            }
+
+            if (subtitulo) {
+                subtitulo.textContent = q !== ''
+                    ? 'Mostrando resultados filtrados (' + visibles + ').'
+                    : 'Ordenadas de la más reciente a la más antigua.';
+            }
+        }
+
+        if (inputBusqueda) {
+            inputBusqueda.addEventListener('input', filtrarConsultasEnVivo);
+        }
+
+        if (formBusqueda) {
+            formBusqueda.addEventListener('submit', function (e) {
+                e.preventDefault();
+                filtrarConsultasEnVivo();
+            });
+        }
+    })();
+    </script>
+    <?php include __DIR__ . '/templates/modal_editar_consulta.php'; ?>
     <?php mostrar_alerta_swal(); ?>
 </body>
 

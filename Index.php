@@ -63,11 +63,12 @@ include __DIR__ . '/templates/header.php';
                         </div>
                     </div>
 
-                    <div class="d-grid mb-3 pt-2">
-                        <div class="text-center mb-3">
-                            <a href="registro.php" class="small text-decoration-none fw-medium" style="color: #4a80bc;">¿No tiene una cuenta? Regístrese</a>
-                        </div>
-                        <button type="submit" class="btn_iniciar py-2">Iniciar Sesión</button>
+                    <div class="text-center mb-3 pt-2">
+                        <a href="registro.php" class="small text-decoration-none fw-medium" style="color: #4a80bc;">¿No tiene una cuenta? Regístrese</a>
+                    </div>
+
+                    <div class="d-flex justify-content-center mb-2">
+                        <button type="submit" class="btn_iniciar">Iniciar Sesión</button>
                     </div>
                 </form>
             </div>

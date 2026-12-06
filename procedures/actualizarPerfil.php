@@ -1,6 +1,7 @@
 <?php
 session_start();
 include('bddConexion.php');
+require_once(__DIR__ . '/utilidades.php');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_SESSION['id_pediatra'])) {
     header('Location: ../configuracion.php');
@@ -105,7 +106,7 @@ if ($accion === 'password') {
     $password_nueva = (string) ($_POST['password_nueva'] ?? '');
     $password_confirmar = (string) ($_POST['password_confirmar'] ?? '');
 
-    if ($password_actual !== $pediatra['password']) {
+    if (!verificar_password($password_actual, $pediatra['password'])) {
         $_SESSION['swal_message'] = [
             'icon' => 'error',
             'title' => 'Contraseña incorrecta',
@@ -136,8 +137,9 @@ if ($accion === 'password') {
     }
 
     try {
+        $password_hash = hashear_password($password_nueva);
         $stmt = $mysqli->prepare('UPDATE pediatras SET password = ? WHERE id_pediatra = ?');
-        $stmt->bind_param('si', $password_nueva, $id_pediatra);
+        $stmt->bind_param('si', $password_hash, $id_pediatra);
 
         if ($stmt->execute()) {
             $_SESSION['swal_message'] = [

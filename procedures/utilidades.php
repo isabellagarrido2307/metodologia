@@ -690,3 +690,96 @@ if (!function_exists('resumen_antecedentes_texto')) {
         return mb_strlen($texto) > $limite ? mb_substr($texto, 0, $limite) . '…' : $texto;
     }
 }
+
+if (!function_exists('hashear_password')) {
+    /**
+     * Genera un hash seguro de la contraseña usando el algoritmo por defecto de PHP.
+     */
+    function hashear_password(string $password): string
+    {
+        return password_hash($password, PASSWORD_DEFAULT);
+    }
+}
+
+if (!function_exists('verificar_password')) {
+    /**
+     * Verifica una contraseña contra el valor almacenado en la base de datos.
+     * Soporta hashes modernos y contraseñas heredadas en texto plano, indicando
+     * mediante $requiere_rehash si conviene actualizar el registro en BD.
+     */
+    function verificar_password(string $password_ingresada, string $password_almacenada, ?bool &$requiere_rehash = null): bool
+    {
+        $info = password_get_info($password_almacenada);
+
+        if ($info['algo'] !== null) {
+            $es_valido = password_verify($password_ingresada, $password_almacenada);
+            $requiere_rehash = $es_valido && password_needs_rehash($password_almacenada, PASSWORD_DEFAULT);
+            return $es_valido;
+        }
+
+        // Compatibilidad temporal con contraseñas heredadas en texto plano
+        $es_valido = hash_equals($password_almacenada, $password_ingresada);
+        $requiere_rehash = $es_valido;
+        return $es_valido;
+    }
+}
+
+if (!function_exists('obtener_esquema_vacunacion')) {
+    /**
+     * Asegura la existencia de la tabla esquema_vacunacion y devuelve
+     * las vacunas configuradas como arreglo de [nombre, edad_recomendada, descripcion].
+     */
+    function obtener_esquema_vacunacion(mysqli $mysqli): array
+    {
+        $predeterminadas = [
+            ['BCG', 'Recién nacido', 'Protege contra tuberculosis'],
+            ['Hepatitis B', 'Recién nacido', 'Primera dosis al nacer'],
+            ['Pentavalente', '2, 4 y 6 meses', 'Difteria, tétanos, tosferina, Hib y hepatitis B'],
+            ['Polio (VPI/VPO)', '2, 4 y 6 meses', 'Prevención de la poliomielitis'],
+            ['Rotavirus', '2 y 4 meses', 'Protección contra diarreas graves'],
+            ['Neumococo', '2, 4 y 12 meses', 'Infecciones por neumococo'],
+            ['SRP (Triple viral)', '12 meses', 'Sarampión, rubéola y parotiditis'],
+            ['Varicela', '12 a 15 meses', 'Prevención de la varicela'],
+            ['Hepatitis A', '12 a 18 meses', 'Protección hepática'],
+            ['DPT / Tdap', '18 meses y refuerzos', 'Refuerzo difteria, tétanos y tosferina'],
+            ['VPH', '9 a 14 años', 'Virus del papiloma humano'],
+            ['Influenza', 'Anual', 'Vacunación estacional'],
+        ];
+
+        if (!tabla_existe($mysqli, 'esquema_vacunacion')) {
+            $sql_create = "CREATE TABLE IF NOT EXISTS esquema_vacunacion (
+                id_esquema INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                nombre VARCHAR(100) NOT NULL UNIQUE,
+                edad_recomendada VARCHAR(80) NOT NULL,
+                descripcion VARCHAR(255) NOT NULL,
+                created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+
+            if (!$mysqli->query($sql_create)) {
+                return $predeterminadas;
+            }
+
+            if ($stmt_seed = $mysqli->prepare('INSERT IGNORE INTO esquema_vacunacion (nombre, edad_recomendada, descripcion) VALUES (?, ?, ?)')) {
+                foreach ($predeterminadas as $item) {
+                    $stmt_seed->bind_param('sss', $item[0], $item[1], $item[2]);
+                    $stmt_seed->execute();
+                }
+                $stmt_seed->close();
+            }
+        }
+
+        $lista = [];
+        $res = $mysqli->query('SELECT nombre, edad_recomendada, descripcion FROM esquema_vacunacion ORDER BY id_esquema ASC');
+        if ($res) {
+            while ($fila = $res->fetch_assoc()) {
+                $lista[] = [
+                    $fila['nombre'],
+                    $fila['edad_recomendada'],
+                    $fila['descripcion'],
+                ];
+            }
+        }
+
+        return !empty($lista) ? $lista : $predeterminadas;
+    }
+}
