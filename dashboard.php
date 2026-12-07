@@ -24,15 +24,27 @@ $vacunas_por_revisar = 0;
 $alertas_vacunas = [];
 $eventos_calendario = [];
 
-if ($tiene_consultas) {
-    $total_consultas = (int) ($mysqli->query("SELECT COUNT(*) AS total FROM consultas")->fetch_assoc()['total'] ?? 0);
+$id_pediatra_actual = (int) ($_SESSION['id_pediatra'] ?? 0);
 
-    $res_cal_cons = $mysqli->query("SELECT c.id_consulta, c.paciente_id, c.fecha_hora, c.motivo_consulta, c.diagnostico,
-                                           p.primer_nombre, p.segundo_nombre, p.primer_apellido, p.segundo_apellido
-                                    FROM consultas c
-                                    INNER JOIN pacientes p ON p.id = c.paciente_id
-                                    ORDER BY c.fecha_hora ASC");
-    if ($res_cal_cons) {
+if ($tiene_consultas) {
+    $stmt_total_cons = $mysqli->prepare("SELECT COUNT(*) AS total FROM consultas WHERE id_pediatra = ?");
+    if ($stmt_total_cons) {
+        $stmt_total_cons->bind_param('i', $id_pediatra_actual);
+        $stmt_total_cons->execute();
+        $total_consultas = (int) ($stmt_total_cons->get_result()->fetch_assoc()['total'] ?? 0);
+        $stmt_total_cons->close();
+    }
+
+    $stmt_cal_cons = $mysqli->prepare("SELECT c.id_consulta, c.paciente_id, c.fecha_hora, c.motivo_consulta, c.diagnostico,
+                                              p.primer_nombre, p.segundo_nombre, p.primer_apellido, p.segundo_apellido
+                                       FROM consultas c
+                                       INNER JOIN pacientes p ON p.id = c.paciente_id
+                                       WHERE c.id_pediatra = ?
+                                       ORDER BY c.fecha_hora ASC");
+    if ($stmt_cal_cons) {
+        $stmt_cal_cons->bind_param('i', $id_pediatra_actual);
+        $stmt_cal_cons->execute();
+        $res_cal_cons = $stmt_cal_cons->get_result();
         while ($c_row = $res_cal_cons->fetch_assoc()) {
             $fecha_clave = date('Y-m-d', strtotime($c_row['fecha_hora']));
             $eventos_calendario[$fecha_clave]['consultas'][] = [
@@ -44,6 +56,7 @@ if ($tiene_consultas) {
                 'diagnostico' => (string) ($c_row['diagnostico'] ?? ''),
             ];
         }
+        $stmt_cal_cons->close();
     }
 }
 

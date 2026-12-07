@@ -1,6 +1,7 @@
 <?php
 session_start();
 include __DIR__ . '/templates/header.php';
+require_once __DIR__ . '/procedures/utilidades.php';
 ?>
 
 <body class="login-page-unique bg-clean-light min-vh-100 d-flex align-items-center justify-content-center p-3">
@@ -34,15 +35,6 @@ include __DIR__ . '/templates/header.php';
                     <h3 class="fw-bold text-dark mb-1">Acceso Profesional</h3>
                     <p class="text-muted small mb-0">Ingrese sus credenciales para iniciar sesión.</p>
                 </div>
-
-                <!-- Mensajes de alerta si vienen de la sesión -->
-                <?php if (isset($_SESSION['swal_message'])): ?>
-                    <div class="alert alert-danger py-2 small" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill me-1"></i> 
-                        <?php echo $_SESSION['swal_message']['text']; ?>
-                    </div>
-                    <?php unset($_SESSION['swal_message']); ?>
-                <?php endif; ?>
 
                 <form action="procedures/buscarPediatra.php" method="POST">
                     <div class="mb-3">
@@ -78,6 +70,8 @@ include __DIR__ . '/templates/header.php';
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <?php mostrar_alerta_swal(); ?>
     <script>
         const togglePassword = document.querySelector('#togglePassword');
         const password = document.querySelector('#password');

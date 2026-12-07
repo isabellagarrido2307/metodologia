@@ -65,10 +65,12 @@ $peso_val = $peso === '' ? 0.0 : (float) str_replace(',', '.', $peso);
 $talla_val = $talla === '' ? 0.0 : (float) str_replace(',', '.', $talla);
 $circunferencia_val = $circunferencia === '' ? null : (float) str_replace(',', '.', $circunferencia);
 
+$id_pediatra_actual = (int) $_SESSION['id_pediatra'];
+
 $sql = 'UPDATE consultas
         SET fecha_hora = ?, motivo_consulta = ?, peso = ?, talla = ?, circunferencia_cefalica = ?,
             examen_fisico = ?, diagnostico = ?, indicaciones_tratamiento = ?
-        WHERE id_consulta = ?';
+        WHERE id_consulta = ? AND id_pediatra = ?';
 
 try {
     $stmt = $mysqli->prepare($sql);
@@ -77,7 +79,7 @@ try {
     }
 
     $stmt->bind_param(
-        'ssdddsssi',
+        'ssdddsssii',
         $fecha_consulta_sql,
         $motivo,
         $peso_val,
@@ -86,7 +88,8 @@ try {
         $examen_fisico,
         $diagnostico,
         $tratamiento,
-        $id_consulta
+        $id_consulta,
+        $id_pediatra_actual
     );
 
     if ($stmt->execute()) {

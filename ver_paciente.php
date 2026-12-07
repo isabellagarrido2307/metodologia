@@ -31,6 +31,8 @@ if ($id_paciente) {
     $stmt->close();
 }
 
+$id_pediatra_actual = (int) ($_SESSION['id_pediatra'] ?? 0);
+
 if ($paciente && $tiene_consultas) {
     $stmt = $mysqli->prepare("SELECT c.*,
                                      c.fecha_hora AS fecha_consulta,
@@ -38,9 +40,9 @@ if ($paciente && $tiene_consultas) {
                                      ped.nombres AS ped_nombres, ped.apellidos AS ped_apellidos
                               FROM consultas c
                               LEFT JOIN pediatras ped ON ped.id_pediatra = c.id_pediatra
-                              WHERE c.paciente_id = ?
+                              WHERE c.paciente_id = ? AND c.id_pediatra = ?
                               ORDER BY c.fecha_hora DESC");
-    $stmt->bind_param('i', $id_paciente);
+    $stmt->bind_param('ii', $id_paciente, $id_pediatra_actual);
     $stmt->execute();
     $resultado = $stmt->get_result();
 

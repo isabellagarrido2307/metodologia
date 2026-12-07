@@ -30,6 +30,8 @@ if (!$paciente) {
     die('El expediente solicitado no existe o fue dado de baja.');
 }
 
+$id_pediatra_actual = (int) ($_SESSION['id_pediatra'] ?? 0);
+
 // 2. Obtener consultas médicas
 $consultas = [];
 if (tabla_existe($mysqli, 'consultas')) {
@@ -39,9 +41,9 @@ if (tabla_existe($mysqli, 'consultas')) {
                                      ped.nombres AS ped_nombres, ped.apellidos AS ped_apellidos
                               FROM consultas c
                               LEFT JOIN pediatras ped ON ped.id_pediatra = c.id_pediatra
-                              WHERE c.paciente_id = ?
+                              WHERE c.paciente_id = ? AND c.id_pediatra = ?
                               ORDER BY c.fecha_hora DESC");
-    $stmt->bind_param('i', $id_paciente);
+    $stmt->bind_param('ii', $id_paciente, $id_pediatra_actual);
     $stmt->execute();
     $res = $stmt->get_result();
     while ($fila = $res->fetch_assoc()) {

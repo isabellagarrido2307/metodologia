@@ -15,6 +15,8 @@ $total_consultas = 0;
 $pacientes_atendidos = 0;
 $consultas_mes = 0;
 
+$id_pediatra_actual = (int) ($_SESSION['id_pediatra'] ?? 0);
+
 if ($tiene_consultas) {
     $sql = "SELECT c.*,
                    c.paciente_id AS id_paciente,
@@ -24,27 +26,26 @@ if ($tiene_consultas) {
                    ped.nombres AS ped_nombres, ped.apellidos AS ped_apellidos
             FROM consultas c
             INNER JOIN pacientes p ON p.id = c.paciente_id
-            LEFT JOIN pediatras ped ON ped.id_pediatra = c.id_pediatra";
+            LEFT JOIN pediatras ped ON ped.id_pediatra = c.id_pediatra
+            WHERE c.id_pediatra = ?";
 
-    $tipos = '';
-    $parametros = [];
+    $tipos = 'i';
+    $parametros = [$id_pediatra_actual];
 
     if ($busqueda !== '') {
         $like = '%' . $busqueda . '%';
-        $sql .= " WHERE (p.primer_nombre LIKE ? OR p.segundo_nombre LIKE ?
-                        OR p.primer_apellido LIKE ? OR p.segundo_apellido LIKE ?
-                        OR c.motivo_consulta LIKE ? OR c.diagnostico LIKE ?)";
-        $tipos = 'ssssss';
-        $parametros = array_fill(0, 6, $like);
+        $sql .= " AND (p.primer_nombre LIKE ? OR p.segundo_nombre LIKE ?
+                       OR p.primer_apellido LIKE ? OR p.segundo_apellido LIKE ?
+                       OR c.motivo_consulta LIKE ? OR c.diagnostico LIKE ?)";
+        $tipos .= 'ssssss';
+        $parametros = array_merge($parametros, array_fill(0, 6, $like));
     }
 
     $sql .= " ORDER BY c.fecha_hora DESC LIMIT 200";
     $stmt = $mysqli->prepare($sql);
 
     if ($stmt) {
-        if ($tipos !== '') {
-            $stmt->bind_param($tipos, ...$parametros);
-        }
+        $stmt->bind_param($tipos, ...$parametros);
         $stmt->execute();
         $resultado = $stmt->get_result();
 
@@ -54,13 +55,21 @@ if ($tiene_consultas) {
         $stmt->close();
     }
 
-    $totales = $mysqli->query("SELECT COUNT(*) AS total,
-                                      COUNT(DISTINCT paciente_id) AS pacientes,
-                                      SUM(DATE_FORMAT(fecha_hora, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')) AS del_mes
-                               FROM consultas")->fetch_assoc();
-    $total_consultas = (int) ($totales['total'] ?? 0);
-    $pacientes_atendidos = (int) ($totales['pacientes'] ?? 0);
-    $consultas_mes = (int) ($totales['del_mes'] ?? 0);
+    $stmt_totales = $mysqli->prepare("SELECT COUNT(*) AS total,
+                                             COUNT(DISTINCT paciente_id) AS pacientes,
+                                             SUM(DATE_FORMAT(fecha_hora, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')) AS del_mes
+                                      FROM consultas
+                                      WHERE id_pediatra = ?");
+    if ($stmt_totales) {
+        $stmt_totales->bind_param('i', $id_pediatra_actual);
+        $stmt_totales->execute();
+        $totales = $stmt_totales->get_result()->fetch_assoc();
+        $stmt_totales->close();
+
+        $total_consultas = (int) ($totales['total'] ?? 0);
+        $pacientes_atendidos = (int) ($totales['pacientes'] ?? 0);
+        $consultas_mes = (int) ($totales['del_mes'] ?? 0);
+    }
 }
 
 $pacientes_selector = $mysqli->query("SELECT id, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido
